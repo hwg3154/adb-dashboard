@@ -353,6 +353,8 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tile.wake { color: var(--ok); }
 
 .send { width: 100%; max-width: 560px; margin-top: 4px; }
+/* Below 16px, iPhone zooms the page instead of just opening the keyboard. */
+#text { font-size: 16px; }
 
 /* -------------------------------------------------------------------------------- lists */
 
