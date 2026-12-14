@@ -118,6 +118,12 @@
     wake_failed: "Could not send the wake signal from this machine."
   };
 
+  /* An input, or the label that focuses one. Buttons are not included: a key
+     press should hand focus back to the remote so the keyboard stays armed. */
+  function isTextEntry(node) {
+    return !!(node && node.closest && node.closest("input, textarea, select, label"));
+  }
+
   function sendKey(alias) {
     if (busy) return;
     busy = true;
@@ -136,7 +142,11 @@
     panel.addEventListener("blur", function () {
       setActive(false);
     });
-    panel.addEventListener("click", function () {
+    panel.addEventListener("click", function (event) {
+      /* The Send to TV field is inside this panel. Focusing the panel on that
+         tap blurs the field in the same gesture, and iOS then refuses to open
+         the keyboard. Leave the caret in the field. */
+      if (isTextEntry(event.target)) return;
       panel.focus();
     });
     /* Arm the keyboard on load without letting the browser scroll the panel into view -
@@ -147,6 +157,15 @@
       panel.focus();
     }
     setActive(document.activeElement === panel);
+  }
+
+  /* iOS only opens the keyboard when the field is focused from the tap itself.
+     The panel is focusable, so a tap can land on the panel instead of the field. */
+  var textField = document.getElementById("text");
+  if (textField) {
+    textField.addEventListener("touchend", function () {
+      textField.focus();
+    });
   }
 
   if (release) {
